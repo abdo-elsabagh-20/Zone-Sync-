@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI-powered plant disease detection — upload a photo to diagnose crop health." />
+    <title>AI Plant Diagnosis — Zone Sync</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ── Navigation ─────────────────────────────── -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <span class="brand-icon">🌱</span>
+            Zone Sync
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="ai.html" class="active">AI Diagnosis</a></li>
+            <li><a href="irrigation.html">Irrigation</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <span class="chip chip-info">AI Engine v3.2</span>
+            <a href="login.html" class="btn btn-secondary btn-sm">Sign Out</a>
+        </div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">🏠 Home</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="ai.html" class="active">🧬 AI Diagnosis</a>
+        <a href="irrigation.html">💧 Irrigation</a>
+        <div class="mobile-menu-divider"></div>
+        <div class="mobile-menu-actions">
+            <a href="login.html" class="btn btn-secondary">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- ── Main ───────────────────────────────────── -->
+    <main class="page-wrapper">
+
+        <!-- Header -->
+        <div class="section-header animate-in">
+            <h2>🧬 Plant Disease Detection</h2>
+            <p>Upload a clear photo of a leaf or plant. Our AI model will detect diseases, nutrient deficiencies, and
+                pest damage within seconds.</p>
+        </div>
+
+        <div class="grid-2" style="align-items:start;gap:28px;">
+
+            <!-- Upload Panel -->
+            <div class="animate-in delay-1">
+                <label class="upload-zone" id="uploadZone" for="fileInput">
+                    <div class="upload-icon" id="previewIcon">🌿</div>
+                    <h3 id="uploadTitle">Drop your plant photo here</h3>
+                    <p id="uploadSub">Supports JPG, PNG, WebP — Max 10 MB</p>
+                    <span class="btn btn-primary">Choose File</span>
+                    <input type="file" id="fileInput" accept="image/*" />
+                </label>
+
+                <!-- Image Preview -->
+                <div id="previewContainer" style="margin-top:16px;display:none;">
+                    <img id="previewImg" src="" alt="Preview"
+                        style="width:100%;border-radius:var(--radius-lg);border:1px solid var(--border-glow);max-height:280px;object-fit:cover;" />
+                    <div style="display:flex;gap:10px;margin-top:12px;">
+                        <button class="btn btn-primary" style="flex:1;" onclick="analyzeImage()" id="analyzeBtn">
+                            🧠 Analyze Plant
+                        </button>
+                        <button class="btn btn-ghost" onclick="resetUpload()">✕ Clear</button>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="card" style="margin-top:20px;padding:18px 20px;">
+                    <h4 style="font-size:0.9rem;margin-bottom:12px;color:var(--text-secondary);">📸 Tips for best
+                        results</h4>
+                    <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+                        <li style="font-size:0.8rem;color:var(--text-muted);">✓ Use natural daylight — avoid flash glare
+                        </li>
+                        <li style="font-size:0.8rem;color:var(--text-muted);">✓ Focus on the affected leaf or area</li>
+                        <li style="font-size:0.8rem;color:var(--text-muted);">✓ Keep the image in sharp focus</li>
+                        <li style="font-size:0.8rem;color:var(--text-muted);">✓ Include both healthy and affected tissue
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="animate-in delay-2">
+
+                <!-- Loading State -->
+                <div id="loadingState" style="display:none;" class="card" style="text-align:center;">
+                    <div style="padding:40px;text-align:center;">
+                        <div style="font-size:48px;margin-bottom:16px;animation:float-orb 2s ease-in-out infinite;">🔬
+                        </div>
+                        <h3 style="margin-bottom:8px;">Analyzing your plant…</h3>
+                        <p style="font-size:0.85rem;color:var(--text-muted);">Running 47 diagnostic layers. This takes
+                            2–4 seconds.</p>
+                        <div class="progress-bar" style="margin-top:20px;">
+                            <div class="progress-fill" id="scanProgress" style="width:0%;transition:width 3s linear;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result State (hidden initially) -->
+                <div id="resultState" style="display:none;">
+                    <div class="disease-result">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+                            <div>
+                                <h3 id="resultTitle" style="font-size:1.2rem;margin-bottom:4px;"></h3>
+                                <p id="resultSpecies" style="font-size:0.82rem;color:var(--text-muted);"></p>
+                            </div>
+                            <span id="resultChip" class="chip"></span>
+                        </div>
+
+                        <div style="margin-bottom:18px;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                <span style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">AI
+                                    Confidence</span>
+                                <span id="confidenceNum"
+                                    style="font-size:0.8rem;font-weight:700;color:var(--green-400);"></span>
+                            </div>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill" id="confidenceFill" style="width:0%;"></div>
+                            </div>
+                        </div>
+
+                        <div id="resultDetails"
+                            style="font-size:0.875rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">
+                        </div>
+
+                        <div id="treatmentBox"
+                            style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:var(--radius-md);padding:16px;">
+                            <h4 style="font-size:0.85rem;font-weight:600;color:var(--green-400);margin-bottom:8px;">💊
+                                Recommended Treatment</h4>
+                            <p id="treatmentText" style="font-size:0.82rem;color:var(--text-muted);line-height:1.65;">
+                            </p>
+                        </div>
+
+                        <div style="display:flex;gap:10px;margin-top:16px;">
+                            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="resetUpload()">Scan
+                                Another</button>
+                            <button class="btn btn-ghost btn-sm">📄 Export Report</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div id="emptyState" class="card" style="text-align:center;padding:50px 30px;">
+                    <div style="font-size:56px;margin-bottom:16px;opacity:0.4;">🌾</div>
+                    <h3 style="font-size:1rem;margin-bottom:6px;color:var(--text-secondary);">No scan yet</h3>
+                    <p style="font-size:0.85rem;color:var(--text-muted);">Upload a plant photo on the left to begin AI
+                        diagnosis.</p>
+                </div>
+
+                <!-- History -->
+                <div class="card" style="margin-top:20px;padding:20px;">
+                    <h4 style="font-size:0.9rem;margin-bottom:14px;color:var(--text-secondary);">Recent Scans</h4>
+                    <div style="display:flex;flex-direction:column;gap:12px;" id="scanHistory">
+                        <div class="activity-item">
+                            <div class="activity-dot activity-dot-green"></div>
+                            <div>
+                                <div class="activity-text">Wheat — Block A &nbsp;<span class="chip chip-good"
+                                        style="font-size:0.7rem;">Healthy</span></div>
+                                <div class="activity-time">Today, 09:14</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-dot activity-dot-yellow"></div>
+                            <div>
+                                <div class="activity-text">Tomato Leaf — Block B &nbsp;<span class="chip chip-warn"
+                                        style="font-size:0.7rem;">Early Blight</span></div>
+                                <div class="activity-time">Today, 07:52</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-dot activity-dot-green"></div>
+                            <div>
+                                <div class="activity-text">Corn — Block C &nbsp;<span class="chip chip-good"
+                                        style="font-size:0.7rem;">Healthy</span></div>
+                                <div class="activity-time">Yesterday, 16:30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="nav.js"></script>
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewCont = document.getElementById('previewContainer');
+        const previewImg = document.getElementById('previewImg');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const resultState = document.getElementById('resultState');
+
+        // Drag & drop
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) handleFile(fileInput.files[0]);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                previewImg.src = ev.target.result;
+                previewCont.style.display = 'block';
+                uploadZone.style.display = 'none';
+                emptyState.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUpload() {
+            previewCont.style.display = 'none';
+            uploadZone.style.display = 'flex';
+            loadingState.style.display = 'none';
+            resultState.style.display = 'none';
+            emptyState.style.display = 'block';
+            fileInput.value = '';
+            previewImg.src = '';
+        }
+
+        const diagnoses = [
+            { status: 'good', title: 'No Disease Detected', species: 'Triticum aestivum (Wheat)', chip: 'chip-good', chipTxt: 'Healthy', conf: 97, details: 'The plant appears completely healthy. Leaf color, texture, and overall morphology are within normal parameters. No signs of fungal, bacterial, or viral infection detected.', treatment: 'Continue standard care routines. Maintain current irrigation frequency and fertilization schedule. Next scan recommended in 14 days.' },
+            { status: 'warn', title: 'Early Blight Detected', species: 'Solanum lycopersicum (Tomato)', chip: 'chip-warn', chipTxt: 'Early Blight', conf: 91, details: 'Alternaria solani (Early Blight) detected at stage 1. Dark concentric ring lesions visible on lower leaves. Spread risk is moderate if untreated.', treatment: 'Apply copper-based fungicide (e.g., Bordeaux mixture) at 2.5 g/L. Remove and destroy infected lower leaves. Increase plant spacing for air circulation. Re-scan in 5 days.' },
+            { status: 'danger', title: 'Powdery Mildew Detected', species: 'Cucurbita pepo (Zucchini)', chip: 'chip-danger', chipTxt: 'Disease', conf: 88, details: 'Erysiphe cichoracearum (Powdery Mildew) detected at a moderate stage. White powdery coating observed on upper leaf surfaces. Immediate treatment recommended.', treatment: 'Apply sulfur-based fungicide immediately. Ensure 7-day intervals between applications. Avoid overhead watering. Isolate affected plants if possible.' },
+            { status: 'good', title: 'Mild Nitrogen Deficiency', species: 'Zea mays (Corn)', chip: 'chip-warn', chipTxt: 'Deficiency', conf: 84, details: 'Slight yellowing (chlorosis) detected along leaf midrib — consistent with early nitrogen deficiency. No pathogen present. Soil nutrient adjustment is recommended.', treatment: 'Apply foliar urea spray (2%) in early morning. Supplement with balanced N-P-K fertilizer. Retest soil pH after 7 days to ensure optimal uptake.' },
+        ];
+
+        function analyzeImage() {
+            loadingState.style.display = 'block';
+            emptyState.style.display = 'none';
+            resultState.style.display = 'none';
+
+            const bar = document.getElementById('scanProgress');
+            setTimeout(() => { bar.style.width = '100%'; }, 50);
+
+            setTimeout(() => {
+                const d = diagnoses[Math.floor(Math.random() * diagnoses.length)];
+                loadingState.style.display = 'none';
+                resultState.style.display = 'block';
+
+                document.getElementById('resultTitle').textContent = d.title;
+                document.getElementById('resultSpecies').textContent = d.species;
+                document.getElementById('resultDetails').textContent = d.details;
+                document.getElementById('treatmentText').textContent = d.treatment;
+                document.getElementById('confidenceNum').textContent = d.conf + '%';
+
+                const chip = document.getElementById('resultChip');
+                chip.className = 'chip ' + d.chip;
+                chip.textContent = d.chipTxt;
+
+                setTimeout(() => {
+                    document.getElementById('confidenceFill').style.width = d.conf + '%';
+                }, 100);
+            }, 3200);
+        }
+    </script>
+
+</body>
+
+</html>

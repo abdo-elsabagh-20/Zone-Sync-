@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Zone Sync — AI-powered smart agriculture platform. Monitor crops, detect diseases, and optimize irrigation with real-time data." />
+    <title>Zone Sync — Smart Agriculture Platform</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+    <!-- ── Navigation ─────────────────────────────── -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <span class="brand-icon">🌱</span>
+            Zone Sync
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="ai.html">AI Diagnosis</a></li>
+            <li><a href="irrigation.html">Irrigation</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm">Launch App</a>
+        </div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="active">🏠 Home</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="ai.html">🧬 AI Diagnosis</a>
+        <a href="irrigation.html">💧 Irrigation</a>
+        <div class="mobile-menu-divider"></div>
+        <div class="mobile-menu-actions">
+            <a href="login.html" class="btn btn-secondary">Sign In</a>
+            <a href="dashboard.html" class="btn btn-primary">Launch App</a>
+        </div>
+    </div>
+
+    <!-- ── Hero ───────────────────────────────────── -->
+    <section class="hero">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+
+        <div class="hero-badge animate-in">
+            <span>⚡</span> Powered by Advanced AI &amp; IoT Sensors
+        </div>
+
+        <h1 class="animate-in delay-1">
+            Agriculture That<br>
+            <span class="gradient-text">Thinks For You</span>
+        </h1>
+
+        <p class="animate-in delay-2">
+            Zone Sync unifies AI-powered plant diagnostics, smart irrigation control,
+            and real-time crop telemetry — giving you full visibility over every inch
+            of your farm.
+        </p>
+
+        <div class="hero-actions animate-in delay-3">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">
+                🚀 Open Dashboard
+            </a>
+            <a href="ai.html" class="btn btn-secondary btn-lg">
+                🧠 Try AI Diagnosis
+            </a>
+        </div>
+    </section>
+
+    <!-- ── Stats Bar ──────────────────────────────── -->
+    <div style="padding: 0 2.5rem; max-width: 1280px; margin: 0 auto;">
+        <div class="stats-bar animate-in delay-4">
+            <div class="stat-item">
+                <div class="stat-num">98.4%</div>
+                <div class="stat-lbl">AI Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">3,200+</div>
+                <div class="stat-lbl">Farms Monitored</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">40%</div>
+                <div class="stat-lbl">Water Saved</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">24 / 7</div>
+                <div class="stat-lbl">Live Monitoring</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Features ───────────────────────────────── -->
+    <section class="feature-grid">
+
+        <div class="feature-card animate-in delay-1">
+            <div class="feature-icon">🧬</div>
+            <h3>AI Plant Diagnosis</h3>
+            <p>Upload a photo of any plant and our deep-learning model identifies diseases, deficiencies, and pests with
+                98.4% accuracy within seconds.</p>
+        </div>
+
+        <div class="feature-card animate-in delay-2">
+            <div class="feature-icon">💧</div>
+            <h3>Smart Irrigation</h3>
+            <p>Adaptive watering schedules driven by soil-moisture sensors, weather forecasts, and crop-specific water
+                profiles to minimize waste.</p>
+        </div>
+
+        <div class="feature-card animate-in delay-3">
+            <div class="feature-icon">📡</div>
+            <h3>Real-Time Telemetry</h3>
+            <p>Live sensor feeds for soil moisture, temperature, humidity, pH, and light levels — all in one unified
+                dashboard updated every 30 seconds.</p>
+        </div>
+
+        <div class="feature-card animate-in delay-1">
+            <div class="feature-icon">🔔</div>
+            <h3>Intelligent Alerts</h3>
+            <p>Proactive notifications via push, email, or SMS when any metric crosses critical thresholds, so you
+                always act before damage occurs.</p>
+        </div>
+
+        <div class="feature-card animate-in delay-2">
+            <div class="feature-icon">📊</div>
+            <h3>Yield Analytics</h3>
+            <p>Historical trend analysis and predictive yield forecasting help you plan harvests and optimize inputs
+                across every growing season.</p>
+        </div>
+
+        <div class="feature-card animate-in delay-3">
+            <div class="feature-icon">🌤</div>
+            <h3>Weather Integration</h3>
+            <p>Hyper-local 7-day weather forecasts fused with your farm data to automatically adjust irrigation and
+                alert schedules in advance.</p>
+        </div>
+
+    </section>
+
+    <!-- ── Footer ─────────────────────────────────── -->
+    <footer style="border-top: 1px solid var(--border-subtle); padding: 32px 2.5rem; text-align: center;">
+        <p style="font-size:0.8rem; color: var(--text-dim);">© 2026 Zone Sync. All rights reserved. &nbsp;|&nbsp;
+            AI-Powered Smart Agriculture</p>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script>
+        // Animate elements when they come into view
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) e.target.style.animationPlayState = 'running';
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.animate-in').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+    </script>
+
+</body>
+
+</html>

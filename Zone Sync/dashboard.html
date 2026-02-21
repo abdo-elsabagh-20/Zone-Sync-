@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Zone Sync Farm Dashboard — Real-time sensor data, crop health, and analytics." />
+    <title>Farm Dashboard — Zone Sync</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ── Navigation ─────────────────────────────── -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <span class="brand-icon">🌱</span>
+            Zone Sync
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="ai.html">AI Diagnosis</a></li>
+            <li><a href="irrigation.html">Irrigation</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <span class="chip chip-good chip-dot">Live</span>
+            <button class="btn btn-ghost btn-sm" onclick="refreshData()">⟳ Refresh</button>
+            <a href="login.html" class="btn btn-secondary btn-sm">Sign Out</a>
+        </div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">🏠 Home</a>
+        <a href="dashboard.html" class="active">📊 Dashboard</a>
+        <a href="ai.html">🧬 AI Diagnosis</a>
+        <a href="irrigation.html">💧 Irrigation</a>
+        <div class="mobile-menu-divider"></div>
+        <div class="mobile-menu-actions">
+            <button class="btn btn-ghost" onclick="refreshData()">⟳ Refresh</button>
+            <a href="login.html" class="btn btn-secondary">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- ── Main Content ────────────────────────────── -->
+    <main class="page-wrapper">
+
+        <!-- Page Header -->
+        <div class="dash-header-row animate-in"
+            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+            <div>
+                <h1 style="font-size:1.8rem;margin-bottom:4px;">Farm Dashboard</h1>
+                <p style="color:var(--text-muted);font-size:0.875rem;">
+                    Last updated: <span id="lastUpdate">—</span> &nbsp;·&nbsp; North Field, Sector A-3
+                </p>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <select class="form-input" style="width:auto;padding:8px 14px;font-size:0.85rem;" id="fieldSelect">
+                    <option>North Field — Sector A-3</option>
+                    <option>South Field — Sector B-1</option>
+                    <option>Greenhouse — Zone G2</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ── Metric Cards ─────────────────────────── -->
+        <div class="grid-4" style="margin-bottom:28px;">
+
+            <div class="metric-card animate-in delay-1">
+                <div class="metric-icon" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.2);">💧
+                </div>
+                <div class="metric-value" id="soilVal">62<span style="font-size:1rem;opacity:0.7;">%</span></div>
+                <div class="metric-label">Soil Moisture</div>
+                <div class="progress-bar" style="margin-top:12px;">
+                    <div class="progress-fill" id="soilBar" style="width:62%;"></div>
+                </div>
+                <div class="metric-trend trend-up">↑ +3% from yesterday</div>
+            </div>
+
+            <div class="metric-card animate-in delay-2">
+                <div class="metric-icon" style="background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.2);">🌡
+                </div>
+                <div class="metric-value" style="color:#fbbf24;" id="tempVal">24<span
+                        style="font-size:1rem;opacity:0.7;">°C</span></div>
+                <div class="metric-label">Air Temperature</div>
+                <div class="progress-bar" style="margin-top:12px;">
+                    <div class="progress-fill" style="width:48%;background:linear-gradient(90deg,#d97706,#fbbf24);">
+                    </div>
+                </div>
+                <div class="metric-trend trend-up" style="color:#fbbf24;">→ Optimal range</div>
+            </div>
+
+            <div class="metric-card animate-in delay-3">
+                <div class="metric-icon" style="background:rgba(20,184,166,0.12);border-color:rgba(20,184,166,0.2);">💦
+                </div>
+                <div class="metric-value" style="color:var(--teal-400);" id="humVal">71<span
+                        style="font-size:1rem;opacity:0.7;">%</span></div>
+                <div class="metric-label">Humidity</div>
+                <div class="progress-bar" style="margin-top:12px;">
+                    <div class="progress-fill" style="width:71%;background:linear-gradient(90deg,#0d9488,#2dd4bf);">
+                    </div>
+                </div>
+                <div class="metric-trend trend-down" style="color:#f87171;">↓ -2% since morning</div>
+            </div>
+
+            <div class="metric-card animate-in delay-4">
+                <div class="metric-icon" style="background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.2);">🔬
+                </div>
+                <div class="metric-value" style="color:#a78bfa;" id="phVal">6.8</div>
+                <div class="metric-label">Soil pH</div>
+                <div class="progress-bar" style="margin-top:12px;">
+                    <div class="progress-fill" style="width:68%;background:linear-gradient(90deg,#6d28d9,#a78bfa);">
+                    </div>
+                </div>
+                <div class="metric-trend trend-up" style="color:#a78bfa;">✓ Ideal for wheat</div>
+            </div>
+
+        </div>
+
+        <!-- ── Charts + Activity ─────────────────────── -->
+        <div class="grid-2" style="margin-bottom:28px;">
+
+            <!-- Moisture Chart -->
+            <div class="card animate-in delay-1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                    <div>
+                        <h3 style="font-size:1rem;margin-bottom:2px;">Soil Moisture — 7 Days</h3>
+                        <p style="font-size:0.78rem;color:var(--text-muted);">Average across all sensors</p>
+                    </div>
+                    <span class="chip chip-good">Normal</span>
+                </div>
+                <div class="chart-bars" id="moistureChart">
+                    <!-- Bars injected by JS -->
+                </div>
+                <div style="display:flex;justify-content:space-around;margin-top:8px;">
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Mon</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Tue</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Wed</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Thu</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Fri</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Sat</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Sun</span>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="card animate-in delay-2">
+                <div style="margin-bottom:18px;">
+                    <h3 style="font-size:1rem;margin-bottom:2px;">System Activity</h3>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">Recent events across all zones</p>
+                </div>
+                <div id="activityFeed"></div>
+            </div>
+
+        </div>
+
+        <!-- ── Plant Health + Weather ────────────────── -->
+        <div class="grid-2">
+
+            <!-- Plant Health -->
+            <div class="card animate-in delay-1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+                    <h3 style="font-size:1rem;">Crop Health Overview</h3>
+                    <a href="ai.html" style="font-size:0.8rem;color:var(--green-400);">Run AI Scan →</a>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                            <span style="font-size:0.85rem;color:var(--text-secondary);">🌾 Wheat — Block A</span>
+                            <span class="chip chip-good">Healthy</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:92%;"></div>
+                        </div>
+                        <span style="font-size:0.72rem;color:var(--text-dim);">Health Score: 92 / 100</span>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                            <span style="font-size:0.85rem;color:var(--text-secondary);">🍅 Tomatoes — Block B</span>
+                            <span class="chip chip-warn">Monitor</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"
+                                style="width:74%;background:linear-gradient(90deg,#d97706,#fbbf24);"></div>
+                        </div>
+                        <span style="font-size:0.72rem;color:var(--text-dim);">Health Score: 74 / 100 — Early blight
+                            risk detected</span>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                            <span style="font-size:0.85rem;color:var(--text-secondary);">🌽 Corn — Block C</span>
+                            <span class="chip chip-good">Healthy</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:88%;"></div>
+                        </div>
+                        <span style="font-size:0.72rem;color:var(--text-dim);">Health Score: 88 / 100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather -->
+            <div class="card animate-in delay-2">
+                <div style="margin-bottom:22px;">
+                    <h3 style="font-size:1rem;">7-Day Forecast</h3>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">Hyper-local farm weather data</p>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;" id="weatherForecast"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="nav.js"></script>
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Moisture chart
+        const moistureData = [55, 62, 70, 60, 74, 66, 62];
+        const chart = document.getElementById('moistureChart');
+        moistureData.forEach(v => {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.style.height = v + '%';
+            bar.title = v + '% moisture';
+            chart.appendChild(bar);
+        });
+
+        // Activity feed
+        const activities = [
+            { dot: 'green', text: 'Irrigation cycle completed — Zone A', time: '2 min ago' },
+            { dot: 'yellow', text: 'Soil moisture below 50% in Sector B-2', time: '18 min ago' },
+            { dot: 'teal', text: 'AI scan finished — No disease detected', time: '1 hr ago' },
+            { dot: 'green', text: 'pH levels normalized in Block C', time: '2 hr ago' },
+            { dot: 'red', text: 'Temperature spike: 34°C in Greenhouse G2', time: '4 hr ago' },
+        ];
+        const feed = document.getElementById('activityFeed');
+        activities.forEach(a => {
+            feed.innerHTML += `
+        <div class="activity-item">
+          <div class="activity-dot activity-dot-${a.dot}"></div>
+          <div>
+            <div class="activity-text">${a.text}</div>
+            <div class="activity-time">${a.time}</div>
+          </div>
+        </div>`;
+        });
+
+        // Weather
+        const days = ['Today', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const icons = ['☀️', '🌤', '⛅', '🌧', '🌤', '☀️', '☀️'];
+        const highs = [26, 24, 21, 18, 23, 27, 28];
+        const lows = [14, 13, 11, 10, 11, 15, 16];
+        const forecast = document.getElementById('weatherForecast');
+        days.forEach((d, i) => {
+            forecast.innerHTML += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+          <span style="font-size:0.85rem;color:var(--text-secondary);width:56px;">${d}</span>
+          <span style="font-size:1.3rem;">${icons[i]}</span>
+          <div style="flex:1;margin: 0 16px;">
+            <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:2px;position:relative;">
+              <div style="position:absolute;left:${(lows[i] / 40) * 100}%;right:${100 - (highs[i] / 40) * 100}%;height:100%;background:linear-gradient(90deg,var(--green-600),var(--green-400));border-radius:2px;"></div>
+            </div>
+          </div>
+          <span style="font-size:0.82rem;color:var(--text-muted);width:32px;text-align:right;">${lows[i]}°</span>
+          <span style="font-size:0.82rem;color:var(--text-secondary);font-weight:600;width:32px;text-align:right;">${highs[i]}°</span>
+        </div>`;
+        });
+
+        // Live sensor refresh simulation
+        function refreshData() {
+            const soilV = Math.round(55 + Math.random() * 25);
+            const tempV = Math.round(20 + Math.random() * 12);
+            const humV = Math.round(60 + Math.random() * 25);
+            const phV = (5.5 + Math.random() * 2).toFixed(1);
+            document.getElementById('soilVal').innerHTML = soilV + '<span style="font-size:1rem;opacity:0.7;">%</span>';
+            document.getElementById('tempVal').innerHTML = tempV + '<span style="font-size:1rem;opacity:0.7;">°C</span>';
+            document.getElementById('humVal').innerHTML = humV + '<span style="font-size:1rem;opacity:0.7;">%</span>';
+            document.getElementById('phVal').textContent = phV;
+            document.getElementById('soilBar').style.width = soilV + '%';
+        }
+    </script>
+
+</body>
+
+</html>

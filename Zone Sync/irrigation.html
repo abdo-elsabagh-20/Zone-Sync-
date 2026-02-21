@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Zone Sync Smart Irrigation — control watering zones, view soil data, and schedule irrigation automatically." />
+    <title>Smart Irrigation — Zone Sync</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ── Navigation ─────────────────────────────── -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <span class="brand-icon">🌱</span>
+            Zone Sync
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="ai.html">AI Diagnosis</a></li>
+            <li><a href="irrigation.html" class="active">Irrigation</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <span class="chip chip-good chip-dot">System Active</span>
+            <a href="login.html" class="btn btn-secondary btn-sm">Sign Out</a>
+        </div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">🏠 Home</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="ai.html">🧬 AI Diagnosis</a>
+        <a href="irrigation.html" class="active">💧 Irrigation</a>
+        <div class="mobile-menu-divider"></div>
+        <div class="mobile-menu-actions">
+            <a href="login.html" class="btn btn-secondary">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- ── Main ───────────────────────────────────── -->
+    <main class="page-wrapper">
+
+        <!-- Header row -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;"
+            class="animate-in">
+            <div>
+                <h2 style="font-size:1.8rem;margin-bottom:4px;">💧 Smart Irrigation</h2>
+                <p style="font-size:0.875rem;color:var(--text-muted);">Automated watering schedules driven by real-time
+                    soil sensor data</p>
+            </div>
+            <button class="btn btn-primary" onclick="runAllZones()">▶ Run All Zones</button>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="grid-4" style="margin-bottom:28px;">
+            <div class="metric-card animate-in delay-1">
+                <div class="metric-icon" style="background:rgba(34,197,94,0.1);">💧</div>
+                <div class="metric-value">3</div>
+                <div class="metric-label">Active Zones</div>
+                <div class="metric-trend trend-up">of 6 total zones</div>
+            </div>
+            <div class="metric-card animate-in delay-2">
+                <div class="metric-icon" style="background:rgba(20,184,166,0.1);">🚰</div>
+                <div class="metric-value" style="color:var(--teal-400);">142<span
+                        style="font-size:1rem;opacity:0.7;">L</span></div>
+                <div class="metric-label">Today's Usage</div>
+                <div class="metric-trend trend-up">↓ 38L saved vs avg</div>
+            </div>
+            <div class="metric-card animate-in delay-3">
+                <div class="metric-icon" style="background:rgba(251,191,36,0.1);">⏱</div>
+                <div class="metric-value" style="color:#fbbf24;">4h 20m</div>
+                <div class="metric-label">Next Cycle</div>
+                <div class="metric-trend" style="color:var(--text-muted);">Auto-scheduled at 06:00</div>
+            </div>
+            <div class="metric-card animate-in delay-4">
+                <div class="metric-icon" style="background:rgba(139,92,246,0.1);">📈</div>
+                <div class="metric-value" style="color:#a78bfa;">40%</div>
+                <div class="metric-label">Water Saved</div>
+                <div class="metric-trend trend-up" style="color:#a78bfa;">vs manual irrigation</div>
+            </div>
+        </div>
+
+        <!-- Zones Grid -->
+        <div class="section-header animate-in">
+            <h2>Irrigation Zones</h2>
+            <p>Toggle zones manually or let the AI schedule automatically based on soil readings.</p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:28px;" id="zonesGrid"></div>
+
+        <!-- Schedule + Log Row -->
+        <div class="grid-2">
+
+            <!-- Schedule -->
+            <div class="card animate-in delay-1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h3 style="font-size:1rem;">Today's Schedule</h3>
+                    <button class="btn btn-ghost btn-sm">+ Add Event</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:0;" id="scheduleList"></div>
+            </div>
+
+            <!-- Water Log -->
+            <div class="card animate-in delay-2">
+                <div style="margin-bottom:20px;">
+                    <h3 style="font-size:1rem;margin-bottom:4px;">Water Usage — 7 Days</h3>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">Liters consumed per day across all zones</p>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:8px;height:140px;" id="usageChart"></div>
+                <div style="display:flex;justify-content:space-around;margin-top:8px;">
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Mon</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Tue</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Wed</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Thu</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Fri</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Sat</span>
+                    <span style="font-size:0.7rem;color:var(--text-dim);">Today</span>
+                </div>
+                <div
+                    style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Total this week</span>
+                    <span style="font-weight:700;color:var(--green-400);">1,024 L</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="nav.js"></script>
+    <script>
+        // Zones data
+        const zones = [
+            { id: 'A-1', name: 'Wheat Field — A-1', icon: '🌾', moisture: 42, status: 'dry', active: true, duration: 25, schedule: '06:00 AM' },
+            { id: 'A-2', name: 'Wheat Field — A-2', icon: '🌾', moisture: 65, status: 'optimal', active: false, duration: 15, schedule: '06:25 AM' },
+            { id: 'B-1', name: 'Tomatoes — B-1', icon: '🍅', moisture: 38, status: 'critical', active: true, duration: 30, schedule: '06:00 AM' },
+            { id: 'B-2', name: 'Tomatoes — B-2', icon: '🍅', moisture: 70, status: 'optimal', active: false, duration: 12, schedule: '07:00 AM' },
+            { id: 'C-1', name: 'Corn — C-1', icon: '🌽', moisture: 55, status: 'dry', active: true, duration: 20, schedule: '06:50 AM' },
+            { id: 'G-2', name: 'Greenhouse — G-2', icon: '🏡', moisture: 80, status: 'wet', active: false, duration: 5, schedule: 'Skipped' },
+        ];
+
+        const statusMap = {
+            dry: { chip: 'chip-warn', label: 'Dry — Irrigation Needed' },
+            critical: { chip: 'chip-danger', label: 'Critical — Immediate Irrigation' },
+            optimal: { chip: 'chip-good', label: 'Optimal Moisture' },
+            wet: { chip: 'chip-info', label: 'Well Hydrated' },
+        };
+
+        const grid = document.getElementById('zonesGrid');
+        zones.forEach((z, idx) => {
+            const s = statusMap[z.status];
+            grid.innerHTML += `
+        <div class="zone-card animate-in delay-${(idx % 3) + 1}" id="zone-${z.id}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:24px;">${z.icon}</span>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;color:var(--text-primary);">${z.name}</div>
+                <div style="font-size:0.75rem;color:var(--text-dim);">Zone ${z.id}</div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" ${z.active ? 'checked' : ''} id="toggle-${z.id}" onchange="toggleZone('${z.id}', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.78rem;color:var(--text-muted);">Soil Moisture</span>
+              <span style="font-size:0.78rem;font-weight:700;color:var(--green-400);">${z.moisture}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${z.moisture}%;${z.status === 'critical' ? 'background:linear-gradient(90deg,#991b1b,#f87171);' : z.status === 'wet' ? 'background:linear-gradient(90deg,#0d9488,#2dd4bf);' : ''}"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="chip ${s.chip}" style="font-size:0.7rem;">${s.label}</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            <div>
+              <div style="font-size:0.68rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;">Duration</div>
+              <div style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">${z.duration} min</div>
+            </div>
+            <div>
+              <div style="font-size:0.68rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;">Next Run</div>
+              <div style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">${z.schedule}</div>
+            </div>
+          </div>
+        </div>`;
+        });
+
+        function toggleZone(id, on) {
+            const card = document.getElementById('zone-' + id);
+            if (on) {
+                card.style.borderColor = 'var(--border-glow)';
+                card.style.boxShadow = '0 0 20px rgba(34,197,94,0.12)';
+            } else {
+                card.style.borderColor = '';
+                card.style.boxShadow = '';
+            }
+        }
+
+        function runAllZones() {
+            zones.forEach(z => {
+                const t = document.getElementById('toggle-' + z.id);
+                if (t) { t.checked = true; toggleZone(z.id, true); }
+            });
+            alert('All irrigation zones activated for one cycle.');
+        }
+
+        // Schedule
+        const schedule = [
+            { time: '05:45', zone: 'System check', duration: '3 min', done: true },
+            { time: '06:00', zone: 'Zone A-1 + B-1', duration: '25 min', done: true },
+            { time: '06:25', zone: 'Zone A-2', duration: '15 min', done: false },
+            { time: '06:50', zone: 'Zone C-1', duration: '20 min', done: false },
+            { time: '07:00', zone: 'Zone B-2', duration: '12 min', done: false },
+            { time: '07:30', zone: 'Fertilizer flush', duration: '5 min', done: false },
+        ];
+        const sList = document.getElementById('scheduleList');
+        schedule.forEach(s => {
+            sList.innerHTML += `
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border-subtle);">
+          <span style="font-size:0.78rem;font-weight:600;color:${s.done ? 'var(--text-dim)' : 'var(--green-400)'};width:40px;">${s.time}</span>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:${s.done ? 'var(--text-dim)' : 'var(--text-secondary)'};${s.done ? 'text-decoration:line-through;' : ''};">${s.zone}</div>
+            <div style="font-size:0.72rem;color:var(--text-dim);">${s.duration}</div>
+          </div>
+          <span style="font-size:0.78rem;">${s.done ? '✅' : '⏳'}</span>
+        </div>`;
+        });
+
+        // Usage chart
+        const usageData = [180, 160, 195, 142, 172, 155, 142];
+        const maxUsage = Math.max(...usageData);
+        const uChart = document.getElementById('usageChart');
+        usageData.forEach(v => {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.style.flex = '1';
+            bar.style.height = (v / maxUsage * 100) + '%';
+            bar.style.background = 'linear-gradient(180deg, var(--teal-500), rgba(20,184,166,0.3))';
+            bar.title = v + ' L';
+            uChart.appendChild(bar);
+        });
+    </script>
+
+</body>
+
+</html>
